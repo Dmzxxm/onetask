@@ -65,7 +65,7 @@ class DavClient:
         """返回 (doc, None) 或 (None, 错误字符串)；404 视为远端还没有文件。"""
         try:
             with self._request("GET") as resp:
-                doc = json.loads(resp.read().decode("utf-8"))
+                doc = json.loads(resp.read().decode("utf-8-sig"))
                 if not isinstance(doc, dict) or "current" not in doc:
                     return dict(EMPTY_DOC), None
                 return doc, None
@@ -77,7 +77,8 @@ class DavClient:
             return None, str(e)
 
     def put(self, doc):
-        data = json.dumps(doc, ensure_ascii=False, indent=2).encode("utf-8")
+        # UTF-8 带 BOM，便于记事本等编辑器正确识别中文
+        data = ("\ufeff" + json.dumps(doc, ensure_ascii=False, indent=2)).encode("utf-8")
         try:
             with self._request("PUT", data) as resp:
                 return None
@@ -300,8 +301,8 @@ class App:
         if not self.main.winfo_ismapped():
             self.main.pack(fill="both", expand=True)  # 确保主容器已装配
         cur = self.doc.get("current")
-        for w in (self.task_label, self.done_btn, self.entry, self.hint,
-                  self.gear, self.status):
+        for w in (self.task_label, self.done_btn, self.cancel_btn, self.entry,
+                  self.hint, self.gear, self.status):
             w.pack_forget()
         if cur:
             self.task_label.config(text=cur.get("text", ""))

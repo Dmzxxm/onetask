@@ -49,9 +49,14 @@ class DavService {
     if (resp.statusCode != 200) {
       throw Exception('GET ${resp.statusCode}');
     }
-    final body = json.decode(utf8.decode(resp.bodyBytes));
-    if (body is! Map || !body.containsKey('current')) return OneTaskDoc.empty();
-    return OneTaskDoc.fromJson(Map<String, dynamic>.from(body));
+    final raw = utf8.decode(resp.bodyBytes);
+    // 兼容 Windows 端写入的 UTF-8 BOM
+    final stripped = raw.startsWith('\uFEFF') ? raw.substring(1) : raw;
+    final docJson = json.decode(stripped);
+    if (docJson is! Map || !docJson.containsKey('current')) {
+      return OneTaskDoc.empty();
+    }
+    return OneTaskDoc.fromJson(Map<String, dynamic>.from(docJson));
   }
 
   Future<void> put(OneTaskDoc doc) async {
