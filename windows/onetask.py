@@ -199,16 +199,19 @@ class App:
         threading.Thread(target=self._save_worker, args=(cfg,), daemon=True).start()
 
     def _save_worker(self, cfg):
-        dav = DavClient(cfg)
-        doc, err = dav.ensure_remote()
-        if err:
-            self.root.after(0, lambda: self._save_done(None, err))
-            return
-        self.cfg = cfg
-        self.dav = dav
-        self.doc = doc
-        save_config(cfg)
-        self.root.after(0, lambda: self._save_done(doc, None))
+        try:
+            dav = DavClient(cfg)
+            doc, err = dav.ensure_remote()
+            if err:
+                self.root.after(0, lambda: self._save_done(None, err))
+                return
+            self.cfg = cfg
+            self.dav = dav
+            self.doc = doc
+            save_config(cfg)
+            self.root.after(0, lambda: self._save_done(doc, None))
+        except Exception as e:
+            self.root.after(0, lambda err=str(e): self._save_done(None, err))
 
     def _save_done(self, doc, err):
         self.net_busy = False
