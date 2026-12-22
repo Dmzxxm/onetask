@@ -118,8 +118,10 @@ class App:
         root.attributes("-topmost", True)  # 置顶
         root.configure(bg="#2b2b2b")
         W, H = 340, 110
-        sw, sh = root.winfo_screenwidth(), root.winfo_screenheight()
-        root.geometry(f"{W}x{H}+{sw - W - 30}+{sh - H - 120}")
+        self._w, self._h = W, H
+        root.geometry(f"{W}x{H}+{root.winfo_screenwidth() - W - 30}"
+                      f"+{root.winfo_screenheight() - H - 120}")
+        root.after(150, self._place_bottom_right)  # 映射完成后再次校正位置
 
         self.body = tk.Frame(root, bg="#2b2b2b")
         self.body.pack(fill="both", expand=True)
@@ -137,6 +139,24 @@ class App:
         root.after(REFRESH_MS, self._auto_refresh)
 
     # ---------- 拖动 ----------
+    def _place_bottom_right(self):
+        """窗口映射完成后按真实屏幕尺寸校正到右下角；未映射则稍后重试。"""
+        try:
+            if not self.root.winfo_ismapped():
+                self.root.after(100, self._place_bottom_right)
+                return
+            w = self.root.winfo_width()
+            h = self.root.winfo_height()
+            if w <= 1:
+                w = self._w
+            if h <= 1:
+                h = self._h
+            sw = self.root.winfo_screenwidth()
+            sh = self.root.winfo_screenheight()
+            self.root.geometry(f"+{max(0, sw - w - 30)}+{max(0, sh - h - 120)}")
+        except Exception:
+            pass
+
     def _drag_start(self, e):
         if e.widget in (self.entry, self.done_btn, self.gear):
             return
