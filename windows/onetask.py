@@ -104,6 +104,7 @@ class App:
         self.drag_x = 0
         self.drag_y = 0
         self.net_busy = False
+        self.view = None  # 当前视图: "settings" / "main"
 
         root.title("OneTask")
         root.overrideredirect(True)  # 无边框
@@ -197,6 +198,7 @@ class App:
         self._refresh_async()
 
     def _show_settings(self):
+        self.view = "settings"
         self.main.pack_forget()
         self.settings.pack(fill="both", expand=True)
         self._resize(480, 250)
@@ -233,6 +235,7 @@ class App:
         self.status = tk.Label(self.main, text="", bg="#2b2b2b", fg="#888888", font=fs)
 
     def _show_main(self):
+        self.view = "main"
         self.settings.pack_forget()
         self._render()
 
@@ -243,6 +246,8 @@ class App:
 
     # ---------- 渲染 ----------
     def _render(self, status=""):
+        if self.view != "main":
+            return  # 设置界面打开时不允许刷新回调重建主界面
         cur = self.doc.get("current")
         for w in (self.task_label, self.done_btn, self.entry, self.hint,
                   self.gear, self.status):
@@ -272,6 +277,8 @@ class App:
         self.root.after(REFRESH_MS, self._auto_refresh)
 
     def _refresh_async(self):
+        if not self.cfg["user"]:
+            return  # 未配置时不发起无意义的 401 请求
         if self.net_busy:
             return
         self.net_busy = True
