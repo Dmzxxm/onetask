@@ -53,6 +53,9 @@ Future<void> main() async {
       case 'onetask://check':
         initialRoute = '/check';
         break;
+      case 'onetask://cancel':
+        initialRoute = '/cancel';
+        break;
       default:
         initialRoute = '/';
     }
@@ -80,6 +83,7 @@ class OneTaskApp extends StatelessWidget {
         '/config': (_) => const ConfigPage(),
         '/quickadd': (_) => const QuickAddPage(),
         '/check': (_) => const CheckPage(),
+        '/cancel': (_) => const CheckPage(cancel: true),
       },
     );
   }

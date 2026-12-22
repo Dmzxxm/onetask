@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 import '../main.dart';
 import '../sync.dart';
 
-/// 桌面小部件「✓ 完成」点进来的一次性完成页：同步完成后自动退回桌面。
+/// 桌面小部件「✓ / ✕」点进来的一次性处理页：同步完成后自动退回桌面。
 class CheckPage extends StatefulWidget {
-  const CheckPage({super.key});
+  const CheckPage({super.key, this.cancel = false});
+
+  final bool cancel;
 
   @override
   State<CheckPage> createState() => _CheckPageState();
@@ -31,6 +33,11 @@ class _CheckPageState extends State<CheckPage> {
       final doc = await dav.ensure();
       if (!doc.hasCurrent) {
         setState(() => _status = '当前没有待完成任务');
+      } else if (widget.cancel) {
+        cancelTask(doc);
+        await dav.put(doc);
+        await refreshWidget(doc);
+        setState(() => _status = '已取消 ✕');
       } else {
         finishTask(doc);
         await dav.put(doc);

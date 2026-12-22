@@ -24,11 +24,13 @@ class OneTaskWidgetProvider : AppWidgetProvider() {
             if (task.isNullOrEmpty()) {
                 views.setViewVisibility(R.id.txt_task, View.GONE)
                 views.setViewVisibility(R.id.btn_check, View.GONE)
+                views.setViewVisibility(R.id.btn_cancel, View.GONE)
                 views.setViewVisibility(R.id.btn_add, View.VISIBLE)
             } else {
                 views.setTextViewText(R.id.txt_task, task)
                 views.setViewVisibility(R.id.txt_task, View.VISIBLE)
                 views.setViewVisibility(R.id.btn_check, View.VISIBLE)
+                views.setViewVisibility(R.id.btn_cancel, View.VISIBLE)
                 views.setViewVisibility(R.id.btn_add, View.GONE)
             }
 
@@ -36,6 +38,12 @@ class OneTaskWidgetProvider : AppWidgetProvider() {
                 R.id.btn_check,
                 HomeWidgetLaunchIntent.getActivity(
                     context, MainActivity::class.java, Uri.parse("onetask://check")
+                )
+            )
+            views.setOnClickPendingIntent(
+                R.id.btn_cancel,
+                HomeWidgetLaunchIntent.getActivity(
+                    context, MainActivity::class.java, Uri.parse("onetask://cancel")
                 )
             )
             views.setOnClickPendingIntent(

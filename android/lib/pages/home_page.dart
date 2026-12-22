@@ -32,6 +32,9 @@ class _HomePageState extends State<HomePage> {
           case 'onetask://check':
             Navigator.of(context).pushNamed('/check');
             break;
+          case 'onetask://cancel':
+            Navigator.of(context).pushNamed('/cancel');
+            break;
         }
       });
     } catch (_) {}
@@ -161,19 +164,17 @@ class _HomePageState extends State<HomePage> {
               const SizedBox(height: 12),
               Row(
                 children: [
-                  FilledButton.icon(
+                  // 与电脑端浮窗一致：仅显示 ✓ 与 ✕ 图标
+                  IconButton.filled(
                     onPressed: _busy ? null : _finish,
-                    icon: const Icon(Icons.check),
-                    label: const Text('完成'),
+                    icon: const Icon(Icons.check, color: Colors.white, size: 28),
+                    style: IconButton.styleFrom(backgroundColor: Colors.green),
                   ),
-                  const SizedBox(width: 12),
-                  OutlinedButton.icon(
+                  const SizedBox(width: 20),
+                  IconButton.filled(
                     onPressed: _busy ? null : _cancel,
-                    icon: const Icon(Icons.close),
-                    label: const Text('取消'),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: Colors.redAccent,
-                    ),
+                    icon: const Icon(Icons.close, color: Colors.white, size: 28),
+                    style: IconButton.styleFrom(backgroundColor: Colors.redAccent),
                   ),
                 ],
               ),

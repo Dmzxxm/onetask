@@ -37,10 +37,20 @@
 
         <Button
             android:id="@+id/btn_check"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
             android:layout_height="wrap_content"
-            android:text="✓ 完成"
-            android:textSize="13sp"
+            android:text="✓"
+            android:textSize="16sp"
+            android:visibility="gone" />
+
+        <Button
+            android:id="@+id/btn_cancel"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:text="✕"
+            android:textSize="16sp"
             android:visibility="gone" />
     </LinearLayout>
 </LinearLayout>
