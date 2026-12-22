@@ -164,6 +164,9 @@ class App:
         tk.Button(btns, text="返回", font=f, command=self._show_main,
                   bg="#555555", fg="white", relief="flat", width=6
                   ).pack(side="right", padx=6)
+        tk.Button(btns, text="退出程序", font=f, command=self.root.destroy,
+                  bg="#8a4a4a", fg="white", relief="flat", width=8
+                  ).pack(side="left")
         self.settings_status = tk.Label(self.settings, text="", bg="#2b2b2b",
                                         fg="#e8a15c", font=f, anchor="w")
         self.settings_status.pack(fill="x", padx=8)
