@@ -196,7 +196,7 @@ class App:
     def _show_settings(self):
         self.main.pack_forget()
         self.settings.pack(fill="both", expand=True)
-        self._resize(360, 190)
+        self._resize(480, 250)
 
     # ---------- 主视图 ----------
     def _build_main_view(self):
