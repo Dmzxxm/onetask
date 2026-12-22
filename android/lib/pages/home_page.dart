@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../main.dart';
-import '../sync.dart';
+import '../sync.dart' show OneTaskDoc, cancelTask, createTask, finishTask, refreshWidget;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -93,6 +93,20 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  Future<void> _cancel() async {
+    setState(() => _busy = true);
+    try {
+      cancelTask(_doc);
+      await _dav!.put(_doc);
+      setState(() => _status = '');
+      await refreshWidget(_doc);
+    } catch (e) {
+      setState(() => _status = '上传失败: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -143,10 +157,23 @@ class _HomePageState extends State<HomePage> {
                       style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
                 ),
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: _busy ? null : _finish,
-                icon: const Icon(Icons.check),
-                label: const Text('完成'),
+              Row(
+                children: [
+                  FilledButton.icon(
+                    onPressed: _busy ? null : _finish,
+                    icon: const Icon(Icons.check),
+                    label: const Text('完成'),
+                  ),
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    onPressed: _busy ? null : _cancel,
+                    icon: const Icon(Icons.close),
+                    label: const Text('取消'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.redAccent,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -201,11 +228,19 @@ class _HomePageState extends State<HomePage> {
               separatorBuilder: (_, __) => const Divider(height: 1),
               itemBuilder: (_, i) {
                 final t = done[i];
+                final cancelled = t['result'] == 'cancelled';
                 return ListTile(
                   dense: true,
-                  leading: const Icon(Icons.check, color: Colors.green, size: 18),
+                  leading: cancelled
+                      ? const Icon(Icons.close, color: Colors.redAccent, size: 18)
+                      : const Icon(Icons.check, color: Colors.green, size: 18),
                   title: Text(t['text'] ?? '',
-                      style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                      style: TextStyle(
+                          fontSize: 14,
+                          color: cancelled ? Colors.grey.shade600 : Colors.grey,
+                          decoration: cancelled
+                              ? TextDecoration.lineThrough
+                              : TextDecoration.none)),
                   subtitle: t['finished'] != null
                       ? Text('完成于 ${t['finished']}',
                           style: const TextStyle(fontSize: 11))

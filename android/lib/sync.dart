@@ -84,11 +84,24 @@ class DavService {
 void finishTask(OneTaskDoc doc, {DateTime? now}) {
   final cur = doc.current;
   if (cur == null) return;
-  cur['finished'] = (now ?? DateTime.now())
-      .toLocal()
-      .toString()
-      .substring(0, 16)
-      .replaceAll('T', ' ');
+  cur['finished'] = _fmt(now ?? DateTime.now());
+  cur['result'] = 'done';
+  _archive(doc, cur);
+}
+
+/// 取消当前任务（放弃执行）：移入 done 存档并标记 result=cancelled。
+void cancelTask(OneTaskDoc doc, {DateTime? now}) {
+  final cur = doc.current;
+  if (cur == null) return;
+  cur['finished'] = _fmt(now ?? DateTime.now());
+  cur['result'] = 'cancelled';
+  _archive(doc, cur);
+}
+
+String _fmt(DateTime t) =>
+    t.toLocal().toString().substring(0, 16).replaceAll('T', ' ');
+
+void _archive(OneTaskDoc doc, Map<String, dynamic> cur) {
   doc.done.add(cur);
   if (doc.done.length > 200) doc.done = doc.done.sublist(doc.done.length - 200);
   doc.current = null;

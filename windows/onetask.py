@@ -158,7 +158,7 @@ class App:
             pass
 
     def _drag_start(self, e):
-        if e.widget in (self.entry, self.done_btn, self.gear):
+        if e.widget in (self.entry, self.done_btn, self.cancel_btn, self.gear):
             return
         self.drag_x, self.drag_y = e.x, e.y
 
@@ -265,6 +265,10 @@ class App:
                                   command=self._finish_task, bg="#3d9c5a", fg="white",
                                   relief="flat", width=3, cursor="hand2")
 
+        self.cancel_btn = tk.Button(self.main, text="✕", font=("Microsoft YaHei UI", 13, "bold"),
+                                    command=self._cancel_task, bg="#b04a4a", fg="white",
+                                    relief="flat", width=3, cursor="hand2")
+
         self.entry = tk.Entry(self.main, font=f, bg="#1e1e1e", fg="#eeeeee",
                               insertbackground="#ffffff", relief="flat")
         self.entry.pack(side="left", fill="both", expand=True, padx=(12, 4),
@@ -304,6 +308,7 @@ class App:
             self.task_label.pack(side="left", fill="both", expand=True,
                                  padx=(12, 4), pady=10)
             self.done_btn.pack(side="right", padx=(0, 10), pady=10)
+            self.cancel_btn.pack(side="right", pady=10)
             self._resize(340, 110)
         else:
             self.entry.delete(0, "end")
@@ -360,8 +365,22 @@ class App:
         if not cur:
             return
         cur["finished"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        cur["result"] = "done"
         self.doc.setdefault("done", []).append(cur)
         if len(self.doc["done"]) > 200:  # 存档上限，避免文件无限膨胀
+            self.doc["done"] = self.doc["done"][-200:]
+        self.doc["current"] = None
+        self._render()
+        threading.Thread(target=self._push_worker, daemon=True).start()
+
+    def _cancel_task(self):
+        cur = self.doc.get("current")
+        if not cur:
+            return
+        cur["finished"] = datetime.now().strftime("%Y-%m-%d %H:%M")
+        cur["result"] = "cancelled"
+        self.doc.setdefault("done", []).append(cur)
+        if len(self.doc["done"]) > 200:
             self.doc["done"] = self.doc["done"][-200:]
         self.doc["current"] = None
         self._render()
