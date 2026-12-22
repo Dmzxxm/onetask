@@ -192,14 +192,29 @@ class App:
         if not cfg["user"]:
             self.settings_status.config(text="请填写坚果云账号")
             return
-        self.dav = DavClient(cfg)
-        self.settings_status.config(text="连接中…")
-        doc, err = DavClient(cfg).ensure_remote()
+        if self.net_busy:
+            return
+        self.net_busy = True
+        self.settings_status.config(text="连接中…（最长约 45 秒，界面可正常操作）")
+        threading.Thread(target=self._save_worker, args=(cfg,), daemon=True).start()
+
+    def _save_worker(self, cfg):
+        dav = DavClient(cfg)
+        doc, err = dav.ensure_remote()
+        if err:
+            self.root.after(0, lambda: self._save_done(None, err))
+            return
+        self.cfg = cfg
+        self.dav = dav
+        self.doc = doc
+        save_config(cfg)
+        self.root.after(0, lambda: self._save_done(doc, None))
+
+    def _save_done(self, doc, err):
+        self.net_busy = False
         if err:
             self.settings_status.config(text="连接失败: " + err)
             return
-        self.cfg = cfg
-        save_config(cfg)
         self.settings_status.config(text="已连接 ✓")
         self.root.after(300, self._show_main)
         self._refresh_async()
