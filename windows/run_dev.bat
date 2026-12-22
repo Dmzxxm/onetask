@@ -1,4 +1,5 @@
 @echo off
-rem 开发期：直接运行 py 源码（无控制台窗口），免去每次打包 exe
-rem 稳定后再执行：python -m PyInstaller --onefile --noconsole --name OneTask --clean onetask.py
+rem Run from source during development (no console window).
+rem Package only when stable:
+rem   python -m PyInstaller --onefile --noconsole --name OneTask --clean onetask.py
 start "" pythonw "%~dp0onetask.py"
