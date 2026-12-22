@@ -44,7 +44,7 @@ Future<void> main() async {
     // 桌面小部件冷启动入口：onetask://add / onetask://check
     String? uri;
     try {
-      final init = HomeWidget.initialData;
+      final init = await HomeWidget.initialData; // 0.6 版本为 Future，await 两者兼容
       uri = init?.uri?.toString();
     } catch (_) {}
     switch (uri) {
