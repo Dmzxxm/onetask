@@ -33,7 +33,7 @@ class DavService {
   final String user;
   final String password;
 
-  DavService({required this.url, required this.user, required this.password})
+  DavService({required String url, required this.user, required this.password})
       : url = url.endsWith('/') ? url.substring(0, url.length - 1) : url;
 
   Map<String, String> get _headers => {

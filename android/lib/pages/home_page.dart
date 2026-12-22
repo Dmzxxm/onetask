@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../main.dart';
-import '../sync.dart' show OneTaskDoc, cancelTask, createTask, finishTask;
+import '../sync.dart' show DavService, OneTaskDoc, cancelTask, createTask, finishTask;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -22,14 +22,16 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _init();
-    // 小部件热启动（应用在后台时点击小部件按钮）
+    // 小部件热启动（应用在后台时点击小部件按钮）；流元素为 Uri?
     try {
-      HomeWidget.widgetClicked.listen((data) {
-        final uri = data.uri?.toString();
-        if (uri == 'onetask://add') {
-          Navigator.of(context).pushNamed('/quickadd');
-        } else if (uri == 'onetask://check') {
-          Navigator.of(context).pushNamed('/check');
+      HomeWidget.widgetClicked.listen((uri) {
+        switch (uri?.toString()) {
+          case 'onetask://add':
+            Navigator.of(context).pushNamed('/quickadd');
+            break;
+          case 'onetask://check':
+            Navigator.of(context).pushNamed('/check');
+            break;
         }
       });
     } catch (_) {}

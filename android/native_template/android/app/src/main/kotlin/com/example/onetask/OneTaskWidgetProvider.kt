@@ -6,7 +6,7 @@ import android.content.Context
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
-import es.antonborja.home_widget.HomeWidget
+import es.antonborri.home_widget.HomeWidgetLaunchIntent
 
 class OneTaskWidgetProvider : AppWidgetProvider() {
     override fun onUpdate(
@@ -34,11 +34,15 @@ class OneTaskWidgetProvider : AppWidgetProvider() {
 
             views.setOnClickPendingIntent(
                 R.id.btn_check,
-                HomeWidget.launchApp(context, Uri.parse("onetask://check"))
+                HomeWidgetLaunchIntent.getActivity(
+                    context, MainActivity::class.java, Uri.parse("onetask://check")
+                )
             )
             views.setOnClickPendingIntent(
                 R.id.btn_add,
-                HomeWidget.launchApp(context, Uri.parse("onetask://add"))
+                HomeWidgetLaunchIntent.getActivity(
+                    context, MainActivity::class.java, Uri.parse("onetask://add")
+                )
             )
 
             manager.updateAppWidget(appWidgetId, views)
