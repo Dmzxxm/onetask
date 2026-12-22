@@ -286,6 +286,8 @@ class App:
     def _render(self, status=""):
         if self.view != "main":
             return  # 设置界面打开时不允许刷新回调重建主界面
+        if not self.main.winfo_ismapped():
+            self.main.pack(fill="both", expand=True)  # 确保主容器已装配
         cur = self.doc.get("current")
         for w in (self.task_label, self.done_btn, self.entry, self.hint,
                   self.gear, self.status):
