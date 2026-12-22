@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 
 import '../main.dart';
-import '../sync.dart' show OneTaskDoc, cancelTask, createTask, finishTask, refreshWidget;
+import '../sync.dart' show OneTaskDoc, cancelTask, createTask, finishTask;
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
