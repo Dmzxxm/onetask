@@ -254,6 +254,14 @@ class App:
         self.entry.bind("<FocusIn>", self._entry_focus_in)
         self.entry.bind("<FocusOut>", self._entry_focus_out)
 
+        self.hint = tk.Label(self.main, text="", bg="#2b2b2b", fg="#e8a15c", font=fs)
+
+        self.gear = tk.Label(self.main, text="⚙", bg="#2b2b2b", fg="#888888",
+                             font=fs, cursor="hand2")
+        self.gear.bind("<Button-1>", lambda e: self._show_settings())
+
+        self.status = tk.Label(self.main, text="", bg="#2b2b2b", fg="#888888", font=fs)
+
     def _entry_focus_in(self, _event=None):
         if self.entry.get() == PLACEHOLDER:
             self.entry.delete(0, "end")
@@ -263,14 +271,6 @@ class App:
         if not self.entry.get():
             self.entry.insert(0, PLACEHOLDER)
             self.entry.config(fg="#777777")
-
-        self.hint = tk.Label(self.main, text="", bg="#2b2b2b", fg="#e8a15c", font=fs)
-
-        self.gear = tk.Label(self.main, text="⚙", bg="#2b2b2b", fg="#888888",
-                             font=fs, cursor="hand2")
-        self.gear.bind("<Button-1>", lambda e: self._show_settings())
-
-        self.status = tk.Label(self.main, text="", bg="#2b2b2b", fg="#888888", font=fs)
 
     def _show_main(self):
         self.view = "main"
