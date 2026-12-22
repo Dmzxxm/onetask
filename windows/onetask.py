@@ -308,8 +308,8 @@ class App:
             self.task_label.config(text=cur.get("text", ""))
             self.task_label.pack(side="left", fill="both", expand=True,
                                  padx=(12, 4), pady=10)
-            self.done_btn.pack(side="right", padx=(0, 10), pady=10)
-            self.cancel_btn.pack(side="right", pady=10)
+            self.cancel_btn.pack(side="right", padx=(0, 10), pady=10)
+            self.done_btn.pack(side="right", pady=10)
             self._resize(340, 110)
         else:
             self.entry.delete(0, "end")
