@@ -42,11 +42,11 @@ Future<void> main() async {
     initialRoute = '/config';
   } else {
     // 桌面小部件冷启动入口：onetask://add / onetask://check
-    String? uri;
+    Uri? uri;
     try {
       uri = await HomeWidget.initiallyLaunchedFromHomeWidget();
     } catch (_) {}
-    switch (uri) {
+    switch (uri?.toString()) {
       case 'onetask://add':
         initialRoute = '/quickadd';
         break;
