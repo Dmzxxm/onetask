@@ -7,6 +7,7 @@
 import base64
 import json
 import os
+import ssl
 import threading
 import tkinter as tk
 import urllib.error
@@ -47,12 +48,18 @@ class DavClient:
         self.auth = base64.b64encode(
             f"{cfg['user']}:{cfg['password']}".encode("utf-8")
         ).decode("ascii")
+        # 商店版 Python / 部分网络环境下系统证书库缺中间证书，优先用 certifi
+        try:
+            import certifi
+            self.ctx = ssl.create_default_context(cafile=certifi.where())
+        except Exception:
+            self.ctx = ssl.create_default_context()
 
     def _request(self, method, data=None):
         req = urllib.request.Request(self.url, data=data, method=method)
         req.add_header("Authorization", "Basic " + self.auth)
         req.add_header("Content-Type", "application/json; charset=utf-8")
-        return urllib.request.urlopen(req, timeout=15)
+        return urllib.request.urlopen(req, timeout=15, context=self.ctx)
 
     def get(self):
         """返回 (doc, None) 或 (None, 错误字符串)；404 视为远端还没有文件。"""
