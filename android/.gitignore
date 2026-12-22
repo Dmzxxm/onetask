@@ -1,0 +1,16 @@
+# Dart/Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+
+# CI 生成的 android 平台目录（由 flutter create + patch 脚本重建）
+/android/
+
+# 构建产物
+build/
+
+# IDE
+.idea/
+*.iml

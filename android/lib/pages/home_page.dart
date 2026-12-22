@@ -1,0 +1,218 @@
+import 'package:flutter/material.dart';
+import 'package:home_widget/home_widget.dart';
+
+import '../main.dart';
+import '../sync.dart';
+
+class HomePage extends StatefulWidget {
+  const HomePage({super.key});
+
+  @override
+  State<HomePage> createState() => _HomePageState();
+}
+
+class _HomePageState extends State<HomePage> {
+  DavService? _dav;
+  OneTaskDoc _doc = OneTaskDoc.empty();
+  final _input = TextEditingController();
+  String _status = '';
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _init();
+    // 小部件热启动（应用在后台时点击小部件按钮）
+    try {
+      HomeWidget.widgetClicked.listen((data) {
+        final uri = data.uri?.toString();
+        if (uri == 'onetask://add') {
+          Navigator.of(context).pushNamed('/quickadd');
+        } else if (uri == 'onetask://check') {
+          Navigator.of(context).pushNamed('/check');
+        }
+      });
+    } catch (_) {}
+  }
+
+  Future<void> _init() async {
+    _dav = await loadService();
+    if (_dav == null && mounted) {
+      Navigator.of(context).pushReplacementNamed('/config');
+      return;
+    }
+    await _refresh();
+  }
+
+  Future<void> _refresh() async {
+    if (_dav == null) return;
+    setState(() => _busy = true);
+    try {
+      final doc = await _dav!.ensure();
+      setState(() {
+        _doc = doc;
+        _status = '';
+      });
+      await refreshWidget(doc);
+    } catch (e) {
+      setState(() => _status = '同步失败: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _create() async {
+    if (!_doc.hasCurrent && !createTask(_doc, _input.text)) {
+      setState(() => _status = '请输入任务内容');
+      return;
+    }
+    setState(() => _busy = true);
+    try {
+      await _dav!.put(_doc);
+      _input.clear();
+      setState(() => _status = '');
+      await refreshWidget(_doc);
+    } catch (e) {
+      setState(() => _status = '上传失败: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _finish() async {
+    setState(() => _busy = true);
+    try {
+      finishTask(_doc);
+      await _dav!.put(_doc);
+      setState(() => _status = '');
+      await refreshWidget(_doc);
+    } catch (e) {
+      setState(() => _status = '上传失败: $e');
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF202124),
+      appBar: AppBar(
+        title: const Text('OneTask'),
+        actions: [
+          IconButton(icon: const Icon(Icons.settings), onPressed: () {
+            Navigator.of(context).pushNamed('/config');
+          }),
+        ],
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (_doc.hasCurrent) ..._buildCurrent() else ..._buildEmpty(),
+            if (_status.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Text(_status, style: const TextStyle(color: Colors.amber)),
+              ),
+            const SizedBox(height: 16),
+            Expanded(child: _buildArchive()),
+          ],
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildCurrent() {
+    final cur = _doc.current!;
+    return [
+      Card(
+        color: const Color(0xFF2B2B2F),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(cur['text'] ?? '',
+                  style: const TextStyle(fontSize: 18, height: 1.4)),
+              if (cur['created'] != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Text('创建于 ${cur['created']}',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade500)),
+                ),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: _busy ? null : _finish,
+                icon: const Icon(Icons.check),
+                label: const Text('完成'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  List<Widget> _buildEmpty() {
+    return [
+      Card(
+        color: const Color(0xFF2B2B2F),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _input,
+                  autofocus: false,
+                  decoration: const InputDecoration(
+                    hintText: '输入新任务，回车创建',
+                    border: InputBorder.none,
+                  ),
+                  onSubmitted: (_) => _busy ? null : _create(),
+                ),
+              ),
+              IconButton.filled(
+                onPressed: _busy ? null : _create,
+                icon: const Icon(Icons.add),
+              ),
+            ],
+          ),
+        ),
+      ),
+    ];
+  }
+
+  Widget _buildArchive() {
+    final done = _doc.done.reversed.toList();
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF26282B),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: done.isEmpty
+          ? const Center(
+              child: Text('暂无完成记录', style: TextStyle(color: Colors.grey)))
+          : ListView.separated(
+              padding: const EdgeInsets.all(8),
+              itemCount: done.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (_, i) {
+                final t = done[i];
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(Icons.check, color: Colors.green, size: 18),
+                  title: Text(t['text'] ?? '',
+                      style: const TextStyle(fontSize: 14, color: Colors.grey)),
+                  subtitle: t['finished'] != null
+                      ? Text('完成于 ${t['finished']}',
+                          style: const TextStyle(fontSize: 11))
+                      : null,
+                );
+              },
+            ),
+    );
+  }
+}

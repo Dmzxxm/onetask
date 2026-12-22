@@ -1,0 +1,17 @@
+name: onetask
+description: 单任务制待办工具，数据经坚果云 WebDAV 与 Windows 端共享。
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+  shared_preferences: ^2.2.0
+  home_widget: ^0.6.0
+
+flutter:
+  uses-material-design: true
