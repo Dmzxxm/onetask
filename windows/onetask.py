@@ -21,7 +21,6 @@ DEFAULT_DAV_URL = "https://dav.jianguoyun.com/dav/onetask/tasks.json"
 REFRESH_MS = 20000  # 自动刷新间隔，同步手机端的改动
 
 EMPTY_DOC = {"version": 1, "current": None, "done": []}
-PLACEHOLDER = "输入新任务，回车创建"
 
 
 def load_config():
@@ -251,8 +250,6 @@ class App:
         self.entry.pack(side="left", fill="both", expand=True, padx=(12, 4),
                         pady=10, ipady=4)
         self.entry.bind("<Return>", self._create_task)
-        self.entry.bind("<FocusIn>", self._entry_focus_in)
-        self.entry.bind("<FocusOut>", self._entry_focus_out)
 
         self.hint = tk.Label(self.main, text="", bg="#2b2b2b", fg="#e8a15c", font=fs)
 
@@ -261,16 +258,6 @@ class App:
         self.gear.bind("<Button-1>", lambda e: self._show_settings())
 
         self.status = tk.Label(self.main, text="", bg="#2b2b2b", fg="#888888", font=fs)
-
-    def _entry_focus_in(self, _event=None):
-        if self.entry.get() == PLACEHOLDER:
-            self.entry.delete(0, "end")
-            self.entry.config(fg="#eeeeee")
-
-    def _entry_focus_out(self, _event=None):
-        if not self.entry.get():
-            self.entry.insert(0, PLACEHOLDER)
-            self.entry.config(fg="#777777")
 
     def _show_main(self):
         self.view = "main"
@@ -300,8 +287,7 @@ class App:
             self._resize(340, 110)
         else:
             self.entry.delete(0, "end")
-            self.entry.insert(0, PLACEHOLDER)
-            self.entry.config(fg="#777777")
+            self.entry.insert(0, "")
             self.entry.pack(side="left", fill="both", expand=True,
                             padx=(12, 4), pady=10, ipady=4)
             self.gear.pack(side="right", padx=(0, 10), pady=10)
@@ -339,8 +325,6 @@ class App:
 
     def _create_task(self, _event=None):
         text = self.entry.get().strip()
-        if text == PLACEHOLDER:
-            text = ""
         if not text:
             return
         if self.doc.get("current"):
