@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:home_widget/home_widget.dart';
 
@@ -17,11 +19,17 @@ class _HomePageState extends State<HomePage> {
   final _input = TextEditingController();
   String _status = '';
   bool _busy = false;
+  Timer? _poll;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _init();
+    // 与电脑端一致：20 秒轮询远端变化
+    _poll = Timer.periodic(const Duration(seconds: 20), (_) {
+      if (!_busy) _refresh();
+    });
     // 小部件热启动（应用在后台时点击小部件按钮）；流元素为 Uri?
     try {
       HomeWidget.widgetClicked.listen((uri) {
@@ -40,6 +48,19 @@ class _HomePageState extends State<HomePage> {
     } catch (_) {}
   }
 
+  // 从后台切回前台时立即刷新一次
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && !_busy) _refresh();
+  }
+
+  @override
+  void dispose() {
+    _poll?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
   Future<void> _init() async {
     _dav = await loadService();
     if (_dav == null && mounted) {
@@ -54,13 +75,14 @@ class _HomePageState extends State<HomePage> {
     setState(() => _busy = true);
     try {
       final doc = await _dav!.ensure();
+      if (!mounted) return;
       setState(() {
         _doc = doc;
         _status = '';
       });
       await refreshWidget(doc);
     } catch (e) {
-      setState(() => _status = '同步失败: $e');
+      if (mounted) setState(() => _status = '同步失败: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -74,11 +96,12 @@ class _HomePageState extends State<HomePage> {
     setState(() => _busy = true);
     try {
       await _dav!.put(_doc);
+      if (!mounted) return;
       _input.clear();
       setState(() => _status = '');
       await refreshWidget(_doc);
     } catch (e) {
-      setState(() => _status = '上传失败: $e');
+      if (mounted) setState(() => _status = '上传失败: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -89,10 +112,11 @@ class _HomePageState extends State<HomePage> {
     try {
       finishTask(_doc);
       await _dav!.put(_doc);
+      if (!mounted) return;
       setState(() => _status = '');
       await refreshWidget(_doc);
     } catch (e) {
-      setState(() => _status = '上传失败: $e');
+      if (mounted) setState(() => _status = '上传失败: $e');
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -103,6 +127,7 @@ class _HomePageState extends State<HomePage> {
     try {
       cancelTask(_doc);
       await _dav!.put(_doc);
+      if (!mounted) return;
       setState(() => _status = '');
       await refreshWidget(_doc);
     } catch (e) {

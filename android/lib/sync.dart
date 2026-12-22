@@ -60,10 +60,13 @@ class DavService {
   }
 
   Future<void> put(OneTaskDoc doc) async {
+    // 与 Windows 端格式一致：缩进换行 + UTF-8 BOM
+    const encoder = JsonEncoder.withIndent('  ');
+    final body = <int>[0xEF, 0xBB, 0xBF, ...utf8.encode(encoder.convert(doc.toJson()))];
     final resp = await http.put(
       Uri.parse(url),
       headers: _headers,
-      body: utf8.encode(json.encode(doc.toJson())),
+      body: body,
     );
     if (resp.statusCode >= 300) {
       throw Exception('PUT ${resp.statusCode}');
